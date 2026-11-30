@@ -127,6 +127,13 @@ body, html {
   display: flex;
 }
 
+#view-hub.active {
+  justify-content: flex-start;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 32px;
+}
+
 /* --------------------------------------------------------------------------
    View 1: MINI GAME HUB (選單畫面)
    -------------------------------------------------------------------------- */
@@ -178,6 +185,8 @@ body, html {
 .game-card.fruit { border-color: #FF8787; background: linear-gradient(180deg, #FFFFFF 0%, #FFF5F5 100%); }
 .game-card.monster { border-color: #69DB7C; background: linear-gradient(180deg, #FFFFFF 0%, #F4FCE3 100%); }
 .game-card.treasure { border-color: #FFD43B; background: linear-gradient(180deg, #FFFFFF 0%, #FFF9DB 100%); }
+.game-card.coloring { border-color: #F472B6; background: linear-gradient(180deg, #FFFFFF 0%, #FDF2F8 100%); }
+.game-card.spot { border-color: #38BDF8; background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%); }
 
 .game-card-icon {
   font-size: 4.5rem;
@@ -498,4 +507,294 @@ body, html {
   font-size: 1.2rem;
   font-weight: 800;
   cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   GAME 4: 🎨 快樂塗鴉上色 COLORING STUDIO
+   -------------------------------------------------------------------------- */
+.coloring-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #FFFFFF;
+  border-radius: var(--mg-radius-xl);
+  box-shadow: var(--mg-shadow);
+  border: 4px solid #F472B6;
+  padding: 12px 16px;
+  overflow: hidden;
+}
+
+.coloring-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coloring-template-ribbon {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  flex: 1;
+}
+
+.coloring-tpl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  background: #F8FAFC;
+  border: 2.5px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #334155;
+  cursor: pointer;
+}
+
+.coloring-tpl-btn.active {
+  background: #FDF2F8;
+  border-color: #EC4899;
+  color: #BE185D;
+}
+
+.coloring-tool-group {
+  display: flex;
+  gap: 6px;
+}
+
+.coloring-tool-btn {
+  background: #F1F5F9;
+  border: 2.5px solid #CBD5E1;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #334155;
+  cursor: pointer;
+}
+
+.coloring-tool-btn.active {
+  background: #3B82F6;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.coloring-board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8FAFC;
+  border-radius: 20px;
+  border: 3px dashed #CBD5E1;
+  padding: 8px;
+}
+
+.coloring-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  aspect-ratio: 4 / 3;
+  max-height: 100%;
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.coloring-svg, .coloring-draw-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.coloring-draw-canvas {
+  touch-action: none;
+}
+
+.coloring-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.coloring-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.coloring-swatch.eraser {
+  border-color: #CBD5E1;
+}
+
+.coloring-swatch.active {
+  transform: scale(1.22);
+  outline: 4px solid #1E293B;
+}
+
+.coloring-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.coloring-actions button {
+  padding: 10px 20px;
+  font-size: 1.05rem;
+}
+
+/* --------------------------------------------------------------------------
+   GAME 5: 🔍 大家來找碴 SPOT THE DIFFERENCE
+   -------------------------------------------------------------------------- */
+.spot-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
+  border-radius: var(--mg-radius-xl);
+  box-shadow: var(--mg-shadow);
+  border: 4px solid #38BDF8;
+  padding: 14px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.spot-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spot-title-badge {
+  background: #FFFFFF;
+  border: 3px solid #38BDF8;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0369A1;
+}
+
+.spot-progress-badge {
+  background: #FFFFFF;
+  border: 3px solid #22C55E;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #15803D;
+}
+
+.spot-hint-btn {
+  background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+  border: 3px solid #FFFFFF;
+  border-radius: 18px;
+  padding: 8px 16px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #713F12;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+}
+
+.spot-hint-btn:active {
+  transform: scale(0.94);
+}
+
+.spot-msg-bar {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.spot-boards-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+  min-height: 0;
+}
+
+@media (max-width: 680px) {
+  .spot-boards-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.spot-panel {
+  background: #FFFFFF;
+  border: 4px solid #FFFFFF;
+  border-radius: 22px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.spot-panel-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.spot-svg {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: block;
+}
+
+.spot-hint-ring {
+  animation: spotPulse 0.9s infinite ease-in-out;
+}
+
+@keyframes spotPulse {
+  0%, 100% { stroke-opacity: 1; transform-origin: center; }
+  50% { stroke-opacity: 0.25; }
+}
+
+.spot-shake {
+  animation: spotShake 0.3s ease;
+}
+
+@keyframes spotShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
 }

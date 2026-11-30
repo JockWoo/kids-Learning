@@ -18,8 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewResult = document.getElementById('view-result');
   const stageContainer = document.getElementById('stage-container');
   const headerTotalStars = document.getElementById('header-total-stars');
+  const btnHeaderHub = document.getElementById('btn-header-hub');
 
   let activeGameInstance = null;
+  let spotSceneQueue = [];
 
   function updateStarsUI() {
     if (typeof StorageEngine !== 'undefined' && headerTotalStars) {
@@ -34,7 +36,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const target = document.getElementById(viewId);
     if (target) target.classList.add('active');
+    if (btnHeaderHub) {
+      btnHeaderHub.style.display = (viewId === 'view-game-stage') ? 'inline-flex' : 'none';
+    }
     updateStarsUI();
+  }
+
+  if (btnHeaderHub) {
+    btnHeaderHub.addEventListener('click', () => {
+      audioController.playClick();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (activeGameInstance) {
+        activeGameInstance.destroy();
+        activeGameInstance = null;
+      }
+      showView('view-hub');
+    });
   }
 
   // Handle Game Card Selection in Hub
@@ -47,7 +64,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function startMiniGameSession(gameId) {
-    engine.startSession(gameId, 3);
+    const totalRounds = (gameId === 'coloring') ? 1 : 3;
+    if (gameId === 'spot_diff') {
+      spotSceneQueue = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5).slice(0, totalRounds);
+    }
+    engine.startSession(gameId, totalRounds);
     showView('view-game-stage');
     nextChallenge();
   }
@@ -60,12 +81,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     engine.currentChallengeIndex++;
 
-    // Determine skill based on index
-    let mode = 'counting';
-    if (engine.currentChallengeIndex === 2) mode = 'addition';
-    if (engine.currentChallengeIndex === 3) mode = 'addition';
-
-    const challenge = GameAdapter.createChallenge(mode, 10);
+    let challenge;
+    if (engine.currentGameId === 'coloring') {
+      challenge = { id: 'coloring_session', skillId: 'coloring', difficulty: 1 };
+    } else if (engine.currentGameId === 'spot_diff') {
+      const sceneIndex = spotSceneQueue[engine.currentChallengeIndex - 1] ?? (engine.currentChallengeIndex - 1);
+      challenge = { id: 'spot_' + sceneIndex, skillId: 'spot_diff', difficulty: 1, sceneIndex };
+    } else {
+      let mode = 'counting';
+      if (engine.currentChallengeIndex >= 2) mode = 'addition';
+      challenge = GameAdapter.createChallenge(mode, 10);
+    }
 
     if (activeGameInstance) {
       activeGameInstance.destroy();
@@ -77,10 +103,14 @@ document.addEventListener('DOMContentLoaded', () => {
       activeGameInstance = new FeedMonsterGame(stageContainer, engine, audioController);
     } else if (engine.currentGameId === 'treasure_box') {
       activeGameInstance = new TreasureBoxGame(stageContainer, engine, audioController);
+    } else if (engine.currentGameId === 'coloring') {
+      activeGameInstance = new ColoringGame(stageContainer, engine, audioController);
+    } else if (engine.currentGameId === 'spot_diff') {
+      activeGameInstance = new SpotDiffGame(stageContainer, engine, audioController);
     }
 
     if (activeGameInstance) {
-      activeGameInstance.startChallenge(challenge, (isCorrect) => {
+      activeGameInstance.startChallenge(challenge, () => {
         setTimeout(() => {
           nextChallenge();
         }, 500);
@@ -100,7 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
     audioController.playComplete();
 
     document.getElementById('result-stars').textContent = '⭐'.repeat(summary.stars);
-    document.getElementById('result-message').textContent = `太棒了！答對 ${summary.correct} / ${summary.total} 關！獲得 ${summary.stars} 顆星！`;
+    if (engine.currentGameId === 'coloring') {
+      document.getElementById('result-message').textContent = `太有創意了！作品完成獲得 ${summary.stars} 顆星！`;
+    } else {
+      document.getElementById('result-message').textContent = `太棒了！答對 ${summary.correct} / ${summary.total} 關！獲得 ${summary.stars} 顆星！`;
+    }
 
     if (typeof launchConfetti === 'function') {
       launchConfetti();
@@ -119,4 +153,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   updateStarsUI();
+
+  // Support optional direct launch via hash (#coloring, #spot_diff, etc.)
+  const hashGame = window.location.hash.replace('#', '');
+  if (['coloring', 'spot_diff', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
+    startMiniGameSession(hashGame);
+  }
 });

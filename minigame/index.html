@@ -26,9 +26,14 @@
 
         <!-- Header Bar -->
         <header class="mg-header">
-            <a href="../index.html" class="mg-btn-back">
-                <span>🏠</span> 返回首頁
-            </a>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <a href="../index.html" class="mg-btn-back" id="btn-header-home">
+                    <span>🏠</span> 返回首頁
+                </a>
+                <button class="mg-btn-back" id="btn-header-hub" style="display: none;">
+                    <span>🎮</span> 遊戲大廳
+                </button>
+            </div>
             <div class="mg-header-right">
                 <div class="mg-star-badge">⭐ <span id="header-total-stars">0</span> 顆</div>
             </div>
@@ -37,11 +42,25 @@
         <!-- VIEW 1: MINI GAME HUB -->
         <main class="mg-view active" id="view-hub">
             <div class="hub-title-box">
-                <h1 class="hub-title">🎮 數學小遊戲</h1>
-                <p class="hub-subtitle">選擇一個你最想玩的冒險小遊戲吧！</p>
+                <h1 class="hub-title">🎮 兒童互動小遊戲</h1>
+                <p class="hub-subtitle">選擇一個你最想玩的冒險或創意小遊戲吧！</p>
             </div>
 
             <div class="game-cards-grid">
+                <div class="game-card coloring" data-game="coloring">
+                    <div class="game-card-icon">🎨</div>
+                    <h2 class="game-card-title">快樂塗鴉上色</h2>
+                    <p class="game-card-desc">魔法填色與自由畫筆，替可愛圖案塗上美麗顏色！</p>
+                    <button class="game-card-btn">開始畫畫 ➔</button>
+                </div>
+
+                <div class="game-card spot" data-game="spot_diff">
+                    <div class="game-card-icon">🔍</div>
+                    <h2 class="game-card-title">大家來找碴</h2>
+                    <p class="game-card-desc">睜大眼睛比一比，找出兩張圖哪裡不一樣！</p>
+                    <button class="game-card-btn">開始找碴 ➔</button>
+                </div>
+
                 <div class="game-card fruit" data-game="catch_fruit">
                     <div class="game-card-icon">🍎</div>
                     <h2 class="game-card-title">接水果 (Catch Fruit)</h2>
@@ -52,7 +71,7 @@
                 <div class="game-card monster" data-game="feed_monster">
                     <div class="game-card-icon">🐲</div>
                     <h2 class="game-card-title">餵怪獸 (Feed Monster)</h2>
-                    <p class="game-card-desc">把好吃的莓果拖進可愛怪獸的嘴巴！</p>
+                    <p class="game-card-desc">把好吃的水果拖進可愛怪獸的嘴巴！</p>
                     <button class="game-card-btn">開始玩 ➔</button>
                 </div>
 
@@ -99,6 +118,8 @@
     <script src="js/catch-fruit.js"></script>
     <script src="js/feed-monster.js"></script>
     <script src="js/treasure-box.js"></script>
+    <script src="js/coloring-game.js"></script>
+    <script src="js/spot-diff-game.js"></script>
     <script src="js/minigame-hub.js"></script>
 </body>
 </html>

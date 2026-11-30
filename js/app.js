@@ -216,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.mode-card').forEach(card => {
     card.addEventListener('click', () => {
       const mode = card.getAttribute('data-mode');
+      if (!mode) return;
       audio.playClick();
       startNewGame(mode);
     });

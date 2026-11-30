@@ -239,8 +239,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.querySelectorAll('.mode-card').forEach(card => {
-    card.addEventListener('click', () => {
+    card.addEventListener('click', (e) => {
       const mode = card.getAttribute('data-mode');
+      if (!mode) {
+        if (card.classList.contains('minigame-portal') && window.location.port === '8085') {
+          e.preventDefault();
+          window.location.href = `http://${window.location.hostname}:8080/minigame/index.html`;
+        }
+        return;
+      }
       audio.playClick();
       startNewGame(mode);
     });
