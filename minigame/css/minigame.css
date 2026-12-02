@@ -156,6 +156,41 @@ body, html {
   margin-top: 4px;
 }
 
+.mg-rounds-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 3px solid #FFFFFF;
+  border-radius: 22px;
+  padding: 6px 14px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.mg-rounds-label {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.mg-round-btn {
+  background: #F1F5F9;
+  border: 2px solid #CBD5E1;
+  border-radius: 14px;
+  padding: 5px 14px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #475569;
+  cursor: pointer;
+}
+
+.mg-round-btn.active {
+  background: #3B82F6;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
 .game-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

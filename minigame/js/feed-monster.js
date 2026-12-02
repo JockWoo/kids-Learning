@@ -22,10 +22,10 @@ class FeedMonsterGame {
     this.fedCount = 0;
     this.isGameActive = true;
 
-    if (this.currentChallenge.skillId === 'addition') {
-      this.targetCount = this.currentChallenge.correctAnswer || 5;
+    if (this.currentChallenge.skillId === 'addition' || this.currentChallenge.skillId === 'subtraction') {
+      this.targetCount = Math.max(1, Math.min(8, this.currentChallenge.correctAnswer || 4));
     } else {
-      this.targetCount = Math.min(6, Math.max(3, this.currentChallenge.targetValue || 4));
+      this.targetCount = Math.min(7, Math.max(2, this.currentChallenge.targetValue || 4));
     }
 
     this.engine.startChallenge();
@@ -43,8 +43,8 @@ class FeedMonsterGame {
     // Prompt Header
     const promptEl = document.createElement('div');
     promptEl.className = 'monster-prompt';
-    if (this.currentChallenge.skillId === 'addition') {
-      const cleanPrompt = this.currentChallenge.prompt.replace('=', '等於').replace('+', '加');
+    if (this.currentChallenge.skillId === 'addition' || this.currentChallenge.skillId === 'subtraction') {
+      const cleanPrompt = this.currentChallenge.prompt.replace('=', '等於').replace('+', '加').replace('-', '減');
       speechText = `怪獸想吃：${cleanPrompt} 顆水果！`;
       promptEl.innerHTML = `🐲 怪獸想吃 <strong>${this.currentChallenge.prompt}</strong> 顆水果！ <button class="speech-btn" id="btn-speak-prompt" style="background:none; border:none; font-size:1.4rem; cursor:pointer; margin-left:8px;">🔊</button>`;
     } else {

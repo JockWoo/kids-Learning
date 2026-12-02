@@ -73,6 +73,42 @@ class SpotDiffGame {
         hill: '#4ADE80',
         skyPool: ['sun', 'cloud', 'ufo', 'bird', 'butterfly'],
         groundPool: ['dino', 'volcano', 'egg', 'tree', 'mushroom', 'flower']
+      },
+      {
+        id: 'beach',
+        title: '🏝️ 陽光熱帶沙灘',
+        sky: '#7DD3FC',
+        ground: '#FDE68A',
+        hill: '#FBBF24',
+        skyPool: ['sun', 'cloud', 'bird', 'balloon', 'butterfly'],
+        groundPool: ['crab', 'starfish', 'chest', 'tree', 'octopus', 'flower']
+      },
+      {
+        id: 'sunset',
+        title: '🌇 夕陽魔法山丘',
+        sky: '#FDBA74',
+        ground: '#A7F3D0',
+        hill: '#34D399',
+        skyPool: ['moon', 'cloud', 'bird', 'balloon', 'star_sky'],
+        groundPool: ['house', 'tree', 'car', 'flower', 'mushroom', 'robot']
+      },
+      {
+        id: 'candy',
+        title: '🍭 甜蜜糖果城堡',
+        sky: '#FBCFE8',
+        ground: '#DDD6FE',
+        hill: '#C4B5FD',
+        skyPool: ['sun', 'cloud', 'balloon', 'butterfly', 'star_sky'],
+        groundPool: ['cake', 'house', 'mushroom', 'flower', 'chest', 'car']
+      },
+      {
+        id: 'magic_mix',
+        title: '✨ 奇幻綜合大冒險',
+        sky: '#C7D2FE',
+        ground: '#BBF7D0',
+        hill: '#86EFAC',
+        skyPool: ['sun', 'moon', 'cloud', 'ufo', 'planet', 'balloon', 'butterfly', 'bird', 'star_sky'],
+        groundPool: ['dino', 'rocket', 'robot', 'house', 'cake', 'chest', 'car', 'snowman', 'octopus', 'flower', 'mushroom', 'tree']
       }
     ];
 
@@ -663,18 +699,30 @@ class SpotDiffGame {
    * Procedurally generate a brand-new unique Spot the Difference scene
    */
   generateScene(preferredThemeIndex = null) {
-    const theme = (typeof preferredThemeIndex === 'number')
-      ? this.themes[preferredThemeIndex % this.themes.length]
-      : this.themes[Math.floor(Math.random() * this.themes.length)];
+    let theme;
+    if (typeof preferredThemeIndex === 'number') {
+      theme = this.themes[preferredThemeIndex % this.themes.length];
+    } else {
+      const candidates = this.themes.filter(t => t.id !== SpotDiffGame._lastThemeId);
+      const pool = candidates.length > 0 ? candidates : this.themes;
+      theme = pool[Math.floor(Math.random() * pool.length)];
+    }
+    SpotDiffGame._lastThemeId = theme.id;
 
     // Pick 3 unique sky sprites and 3 unique ground sprites
     const skySprites = [...theme.skyPool].sort(() => Math.random() - 0.5).slice(0, 3);
     const groundSprites = [...theme.groundPool].sort(() => Math.random() - 0.5).slice(0, 3);
 
-    const assignedSlots = this.slots.map((slot, i) => ({
-      ...slot,
-      spriteType: slot.group === 'sky' ? skySprites[i] : groundSprites[i - 3]
-    }));
+    const assignedSlots = this.slots.map((slot, i) => {
+      const dx = Math.floor(Math.random() * 13) - 6; // -6..+6 organic position shift
+      const dy = Math.floor(Math.random() * 9) - 4;  // -4..+4
+      return {
+        ...slot,
+        x: slot.x + dx,
+        y: slot.y + dy,
+        spriteType: slot.group === 'sky' ? skySprites[i] : groundSprites[i - 3]
+      };
+    });
 
     // Pick 3 slots to mutate (guarantee mix: e.g. 1-2 sky + 1-2 ground)
     const mutatedIndices = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5).slice(0, 3);
@@ -706,8 +754,8 @@ class SpotDiffGame {
           <path d="M 0 212 Q 120 198 320 216 L 320 240 L 0 240 Z" fill="${theme.hill}" opacity="0.45"/>
         `;
 
-        // Decorative background stars in space theme
-        if (theme.id === 'space') {
+        // Decorative background stars in space / sunset themes
+        if (theme.id === 'space' || theme.id === 'sunset') {
           svg += `
             <circle cx="24" cy="110" r="2.5" fill="#FDE047"/>
             <circle cx="112" cy="96" r="2" fill="#FFFFFF"/>
@@ -769,7 +817,10 @@ class SpotDiffGame {
 
     const titleBadge = document.createElement('div');
     titleBadge.className = 'spot-title-badge';
-    titleBadge.textContent = this.currentScene.title;
+    const roundPrefix = (this.engine && this.engine.sessionTotalChallenges > 1)
+      ? `第 ${this.engine.currentChallengeIndex}/${this.engine.sessionTotalChallenges} 關 · `
+      : '';
+    titleBadge.textContent = `${roundPrefix}${this.currentScene.title}`;
 
     this.progressBadge = document.createElement('div');
     this.progressBadge.className = 'spot-progress-badge';
@@ -946,6 +997,8 @@ class SpotDiffGame {
     if (this.stageEl) this.stageEl.innerHTML = '';
   }
 }
+
+SpotDiffGame._lastThemeId = null;
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { SpotDiffGame };

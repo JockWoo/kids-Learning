@@ -2,7 +2,6 @@
  * MiniGameHub - Controller for Mini Game Hub, Navigation, and Session Lifecycle
  */
 document.addEventListener('DOMContentLoaded', () => {
-  // Audio Controller Proxy
   const audioController = (typeof audio !== 'undefined') ? audio : {
     playClick: () => {},
     playCorrect: () => {},
@@ -12,16 +11,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const engine = new MiniGameEngine();
 
-  // Elements
   const viewHub = document.getElementById('view-hub');
   const viewGame = document.getElementById('view-game-stage');
   const viewResult = document.getElementById('view-result');
   const stageContainer = document.getElementById('stage-container');
   const headerTotalStars = document.getElementById('header-total-stars');
   const btnHeaderHub = document.getElementById('btn-header-hub');
+  const roundsBar = document.getElementById('mg-rounds-bar');
 
   let activeGameInstance = null;
   let spotSceneQueue = [];
+  let selectedRounds = 5;
 
   function updateStarsUI() {
     if (typeof StorageEngine !== 'undefined' && headerTotalStars) {
@@ -42,6 +42,20 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStarsUI();
   }
 
+  if (roundsBar) {
+    roundsBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.mg-round-btn');
+      if (!btn) return;
+      const val = parseInt(btn.getAttribute('data-rounds'), 10);
+      if (!Number.isNaN(val)) {
+        selectedRounds = val;
+        roundsBar.querySelectorAll('.mg-round-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        audioController.playClick();
+      }
+    });
+  }
+
   if (btnHeaderHub) {
     btnHeaderHub.addEventListener('click', () => {
       audioController.playClick();
@@ -54,7 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Handle Game Card Selection in Hub
   document.querySelectorAll('.game-card').forEach(card => {
     card.addEventListener('click', () => {
       const gameId = card.getAttribute('data-game');
@@ -64,11 +77,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function startMiniGameSession(gameId) {
-    let totalRounds = 3;
-    if (gameId === 'coloring') totalRounds = 1;
+    const totalRounds = (gameId === 'coloring') ? 1 : selectedRounds;
     if (gameId === 'spot_diff') {
-      totalRounds = 5;
-      spotSceneQueue = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5).slice(0, totalRounds);
+      const themeIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+      spotSceneQueue = themeIndices.slice(0, totalRounds);
     }
     engine.startSession(gameId, totalRounds);
     showView('view-game-stage');
@@ -87,11 +99,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (engine.currentGameId === 'coloring') {
       challenge = { id: 'coloring_session', skillId: 'coloring', difficulty: 1 };
     } else if (engine.currentGameId === 'spot_diff') {
-      const sceneIndex = spotSceneQueue[engine.currentChallengeIndex - 1] ?? (engine.currentChallengeIndex - 1);
-      challenge = { id: 'spot_' + sceneIndex, skillId: 'spot_diff', difficulty: 1, sceneIndex };
+      const sceneIndex = spotSceneQueue[engine.currentChallengeIndex - 1];
+      challenge = {
+        id: 'spot_' + Date.now() + '_' + engine.currentChallengeIndex,
+        skillId: 'spot_diff',
+        difficulty: 1,
+        sceneIndex: (typeof sceneIndex === 'number') ? sceneIndex : null
+      };
     } else {
-      let mode = 'counting';
-      if (engine.currentChallengeIndex >= 2) mode = 'addition';
+      const modes = ['counting', 'addition', 'subtraction'];
+      const mode = modes[Math.floor(Math.random() * modes.length)];
       challenge = GameAdapter.createChallenge(mode, 10);
     }
 
@@ -143,7 +160,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Result Actions
   document.getElementById('btn-result-replay')?.addEventListener('click', () => {
     audioController.playClick();
     startMiniGameSession(engine.currentGameId || 'catch_fruit');
@@ -156,7 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateStarsUI();
 
-  // Support optional direct launch via hash (#coloring, #spot_diff, etc.)
   const hashGame = window.location.hash.replace('#', '');
   if (['coloring', 'spot_diff', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
     startMiniGameSession(hashGame);

@@ -19,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
 
     <!-- Mini Game Styles -->
-    <link rel="stylesheet" href="css/minigame.css?v=2.1.0">
+    <link rel="stylesheet" href="css/minigame.css?v=2.2.0">
 </head>
 <body>
 
@@ -46,7 +46,13 @@
         <main class="mg-view active" id="view-hub">
             <div class="hub-title-box">
                 <h1 class="hub-title">🎮 兒童互動小遊戲</h1>
-                <p class="hub-subtitle">選擇一個你最想玩的冒險或創意小遊戲吧！</p>
+                <p class="hub-subtitle">每局全自動隨機生成關卡，每次玩都不一樣！</p>
+                <div class="mg-rounds-bar" id="mg-rounds-bar">
+                    <span class="mg-rounds-label">每次關卡數：</span>
+                    <button class="mg-round-btn" data-rounds="3">3 關</button>
+                    <button class="mg-round-btn active" data-rounds="5">5 關</button>
+                    <button class="mg-round-btn" data-rounds="10">10 關</button>
+                </div>
             </div>
 
             <div class="game-cards-grid">
@@ -111,18 +117,18 @@
     </div>
 
     <!-- External Shared Modules (Zero Breaking Changes) -->
-    <script src="../js/audio.js?v=2.1.0"></script>
-    <script src="../js/storage.js?v=2.1.0"></script>
-    <script src="../js/question-engine.js?v=2.1.0"></script>
+    <script src="../js/audio.js?v=2.2.0"></script>
+    <script src="../js/storage.js?v=2.2.0"></script>
+    <script src="../js/question-engine.js?v=2.2.0"></script>
 
     <!-- Mini Game Internal Modules -->
-    <script src="js/game-adapter.js?v=2.1.0"></script>
-    <script src="js/minigame-engine.js?v=2.1.0"></script>
-    <script src="js/catch-fruit.js?v=2.1.0"></script>
-    <script src="js/feed-monster.js?v=2.1.0"></script>
-    <script src="js/treasure-box.js?v=2.1.0"></script>
-    <script src="js/coloring-game.js?v=2.1.0"></script>
-    <script src="js/spot-diff-game.js?v=2.1.0"></script>
-    <script src="js/minigame-hub.js?v=2.1.0"></script>
+    <script src="js/game-adapter.js?v=2.2.0"></script>
+    <script src="js/minigame-engine.js?v=2.2.0"></script>
+    <script src="js/catch-fruit.js?v=2.2.0"></script>
+    <script src="js/feed-monster.js?v=2.2.0"></script>
+    <script src="js/treasure-box.js?v=2.2.0"></script>
+    <script src="js/coloring-game.js?v=2.2.0"></script>
+    <script src="js/spot-diff-game.js?v=2.2.0"></script>
+    <script src="js/minigame-hub.js?v=2.2.0"></script>
 </body>
 </html>

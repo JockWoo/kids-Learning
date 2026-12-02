@@ -174,8 +174,127 @@ class ColoringGame {
           <circle cx="259" cy="136" r="5" fill="#1E293B"/>
           <path d="M 272 168 Q 286 172 293 160" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
         `
+      },
+      {
+        id: 'cake',
+        icon: '🎂',
+        name: '生日蛋糕',
+        svg: `
+          <rect class="colorable-part" x="0" y="0" width="400" height="255" fill="#FFFFFF" stroke="none"/>
+          <rect class="colorable-part" x="0" y="255" width="400" height="45" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="92" y="185" width="216" height="70" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="122" y="122" width="156" height="63" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <circle class="colorable-part" cx="144" cy="110" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <circle class="colorable-part" cx="256" cy="110" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <rect class="colorable-part" x="172" y="68" width="16" height="54" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <rect class="colorable-part" x="212" y="68" width="16" height="54" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <path class="colorable-part" d="M 180 40 Q 168 56 180 65 Q 192 56 180 40 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <path class="colorable-part" d="M 220 40 Q 208 56 220 65 Q 232 56 220 40 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <circle class="colorable-part" cx="56" cy="110" r="28" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <line x1="56" y1="138" x2="56" y2="255" stroke="#1E293B" stroke-width="3"/>
+          <circle class="colorable-part" cx="344" cy="110" r="28" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <line x1="344" y1="138" x2="344" y2="255" stroke="#1E293B" stroke-width="3"/>
+        `
+      },
+      {
+        id: 'robot',
+        icon: '🤖',
+        name: '機器人',
+        svg: `
+          <rect class="colorable-part" x="0" y="0" width="400" height="300" fill="#FFFFFF" stroke="none"/>
+          <line x1="200" y1="42" x2="200" y2="66" stroke="#1E293B" stroke-width="4"/>
+          <circle class="colorable-part" cx="200" cy="34" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="142" y="66" width="116" height="72" rx="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <circle class="colorable-part" cx="176" cy="96" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <circle class="colorable-part" cx="224" cy="96" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <rect class="colorable-part" x="176" y="118" width="48" height="12" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+          <rect class="colorable-part" x="130" y="144" width="140" height="96" rx="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <path class="colorable-part" d="M 200 212 C 172 192 168 168 186 162 C 194 159 200 168 200 172 C 200 168 206 159 214 162 C 232 168 228 192 200 212 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <rect class="colorable-part" x="86" y="156" width="44" height="24" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="270" y="156" width="44" height="24" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="150" y="240" width="34" height="44" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="216" y="240" width="34" height="44" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+        `
+      },
+      {
+        id: 'train',
+        icon: '🚂',
+        name: '小火車',
+        svg: `
+          <rect class="colorable-part" x="0" y="0" width="400" height="245" fill="#FFFFFF" stroke="none"/>
+          <rect class="colorable-part" x="0" y="245" width="400" height="55" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <circle class="colorable-part" cx="105" cy="54" r="20" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <circle class="colorable-part" cx="74" cy="40" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <rect class="colorable-part" x="98" y="82" width="26" height="48" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="80" y="128" width="135" height="84" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="215" y="92" width="105" height="120" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="205" y="76" width="125" height="20" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <rect class="colorable-part" x="236" y="114" width="62" height="48" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <circle class="colorable-part" cx="122" cy="222" r="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <circle class="colorable-part" cx="195" cy="222" r="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <circle class="colorable-part" cx="280" cy="222" r="30" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+        `
+      },
+      {
+        id: 'cat',
+        icon: '🐱',
+        name: '小貓咪',
+        svg: `
+          <rect class="colorable-part" x="0" y="0" width="400" height="245" fill="#FFFFFF" stroke="none"/>
+          <rect class="colorable-part" x="0" y="245" width="400" height="55" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <path class="colorable-part" d="M 255 215 Q 325 205 322 145 Q 320 120 302 126 Q 304 185 250 192 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <ellipse class="colorable-part" cx="200" cy="202" rx="64" ry="52" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <ellipse class="colorable-part" cx="200" cy="210" rx="34" ry="30" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          <polygon class="colorable-part" points="145,105 136,46 180,80" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+          <polygon class="colorable-part" points="255,105 264,46 220,80" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+          <circle class="colorable-part" cx="200" cy="118" r="56" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <circle cx="180" cy="110" r="6" fill="#1E293B"/>
+          <circle cx="220" cy="110" r="6" fill="#1E293B"/>
+          <polygon class="colorable-part" points="193,124 207,124 200,133" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+          <path d="M 188 138 Q 200 146 212 138" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+          <line x1="126" y1="118" x2="156" y2="122" stroke="#1E293B" stroke-width="3"/>
+          <line x1="126" y1="132" x2="156" y2="130" stroke="#1E293B" stroke-width="3"/>
+          <line x1="274" y1="118" x2="244" y2="122" stroke="#1E293B" stroke-width="3"/>
+          <line x1="274" y1="132" x2="244" y2="130" stroke="#1E293B" stroke-width="3"/>
+        `
       }
     ];
+  }
+
+  generateRandomColoringSvg() {
+    const skies = [
+      `<circle class="colorable-part" cx="62" cy="54" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>`,
+      `<polygon class="colorable-part" points="65,26 73,46 94,46 77,58 83,78 65,66 47,78 53,58 36,46 57,46" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>`
+    ];
+    const clouds = [
+      `<path class="colorable-part" d="M 295 72 C 276 72 272 52 288 46 C 294 30 322 30 328 46 C 346 46 348 72 330 72 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>`,
+      `<path class="colorable-part" d="M 250 85 A 45 45 0 0 1 340 85" fill="none" stroke="#1E293B" stroke-width="10"/><path class="colorable-part" d="M 262 85 A 33 33 0 0 1 328 85" fill="none" stroke="#1E293B" stroke-width="8"/>`
+    ];
+    const leftProps = [
+      `<rect class="colorable-part" x="56" y="180" width="20" height="55" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><circle class="colorable-part" cx="66" cy="148" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>`,
+      `<rect class="colorable-part" x="52" y="192" width="24" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><path class="colorable-part" d="M 30 195 Q 64 140 98 195 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>`,
+      `<circle class="colorable-part" cx="66" cy="176" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><circle class="colorable-part" cx="48" cy="162" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><circle class="colorable-part" cx="84" cy="162" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><circle class="colorable-part" cx="66" cy="146" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><rect class="colorable-part" x="63" y="190" width="6" height="46" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>`
+    ];
+    const centerProps = [
+      `<path class="colorable-part" d="M 145 145 L 255 145 L 270 198 L 130 198 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><polygon class="colorable-part" points="122,148 200,90 278,148" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><rect class="colorable-part" x="182" y="182" width="36" height="54" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>`,
+      `<rect class="colorable-part" x="150" y="130" width="100" height="82" rx="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><circle class="colorable-part" cx="176" cy="162" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><circle class="colorable-part" cx="224" cy="162" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><rect class="colorable-part" x="172" y="212" width="22" height="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><rect class="colorable-part" x="206" y="212" width="22" height="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>`,
+      `<ellipse class="colorable-part" cx="200" cy="184" rx="58" ry="40" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><circle class="colorable-part" cx="200" cy="126" r="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><circle class="colorable-part" cx="172" cy="96" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><circle class="colorable-part" cx="228" cy="96" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>`
+    ];
+    const rightProps = [
+      `<circle class="colorable-part" cx="332" cy="165" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><line x1="332" y1="189" x2="332" y2="236" stroke="#1E293B" stroke-width="3.5"/>`,
+      `<polygon class="colorable-part" points="330,152 338,174 362,174 343,188 350,210 330,196 310,210 317,188 298,174 322,174" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>`,
+      `<rect class="colorable-part" x="304" y="186" width="52" height="48" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><rect class="colorable-part" x="324" y="186" width="12" height="48" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>`
+    ];
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    return `
+      <rect class="colorable-part" x="0" y="0" width="400" height="236" fill="#FFFFFF" stroke="none"/>
+      <path class="colorable-part" d="M 0 236 Q 100 220 200 236 T 400 236 L 400 300 L 0 300 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+      ${pick(skies)}
+      ${pick(clouds)}
+      ${pick(leftProps)}
+      ${pick(centerProps)}
+      ${pick(rightProps)}
+    `;
   }
 
   startChallenge(challenge, onComplete) {
@@ -213,6 +332,18 @@ class ColoringGame {
       });
       templateRibbon.appendChild(btn);
     });
+
+    const tplBtnRandom = document.createElement('button');
+    tplBtnRandom.className = 'coloring-tpl-btn';
+    tplBtnRandom.innerHTML = '<span>🎲</span> 隨機組合畫';
+    tplBtnRandom.addEventListener('click', () => {
+      if (this.audio) this.audio.playClick();
+      templateRibbon.querySelectorAll('.coloring-tpl-btn').forEach(b => b.classList.remove('active'));
+      tplBtnRandom.classList.add('active');
+      this.loadCustomSvg(this.generateRandomColoringSvg());
+      MiniGameEngine.speakMandarin('變出一張全新的圖案囉！');
+    });
+    templateRibbon.appendChild(tplBtnRandom);
 
     const toolGroup = document.createElement('div');
     toolGroup.className = 'coloring-tool-group';
@@ -328,7 +459,11 @@ class ColoringGame {
 
   loadTemplate(idx) {
     const tpl = this.templates[idx] || this.templates[0];
-    this.svgEl.innerHTML = tpl.svg;
+    this.loadCustomSvg(tpl.svg);
+  }
+
+  loadCustomSvg(svgMarkup) {
+    this.svgEl.innerHTML = svgMarkup;
 
     if (this.ctx && this.canvas) {
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);

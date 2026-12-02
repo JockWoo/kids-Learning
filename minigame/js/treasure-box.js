@@ -29,7 +29,7 @@ class TreasureBoxGame {
     const container = document.createElement('div');
     container.className = 'treasure-stage';
 
-    const cleanPrompt = this.currentChallenge.prompt.replace('=', '等於').replace('+', '加');
+    const cleanPrompt = this.currentChallenge.prompt.replace('=', '等於').replace('+', '加').replace('-', '減');
     const speechText = `解開寶箱密碼：${cleanPrompt}，按下正確的鑰匙！`;
 
     // Prompt Header

@@ -70,13 +70,13 @@ class CatchFruitGame {
     
     let speechText = '';
 
-    if (this.currentChallenge.skillId === 'addition') {
+    if (this.currentChallenge.skillId === 'addition' || this.currentChallenge.skillId === 'subtraction') {
       this.targetCount = 1; // 1 correct catch needed
-      const cleanPrompt = this.currentChallenge.prompt.replace('=', '等於').replace('+', '加');
+      const cleanPrompt = this.currentChallenge.prompt.replace('=', '等於').replace('+', '加').replace('-', '減');
       speechText = `算算看：${cleanPrompt}！接住正確數字的水果！`;
       this.promptEl.innerHTML = `<span>算算看：</span> <strong>${this.currentChallenge.prompt}</strong> <button class="speech-btn" id="btn-speak-prompt" style="background:none; border:none; font-size:1.4rem; cursor:pointer; margin-left:8px;">🔊</button>`;
     } else {
-      this.targetCount = Math.min(5, Math.max(3, this.currentChallenge.targetValue || 4));
+      this.targetCount = Math.min(6, Math.max(2, this.currentChallenge.targetValue || 4));
       speechText = `接到 ${this.targetCount} 顆水果！`;
       this.promptEl.innerHTML = `<span>接到 ${this.targetCount} 顆 ${this.currentChallenge.icon}</span> <strong id="catch-progress">0 / ${this.targetCount}</strong> <button class="speech-btn" id="btn-speak-prompt" style="background:none; border:none; font-size:1.4rem; cursor:pointer; margin-left:8px;">🔊</button>`;
     }
@@ -130,7 +130,7 @@ class CatchFruitGame {
     let icon = this.currentChallenge.icon || '🍎';
     let badgeText = null;
 
-    if (this.currentChallenge.skillId === 'addition') {
+    if (this.currentChallenge.skillId === 'addition' || this.currentChallenge.skillId === 'subtraction') {
       if (isTarget) {
         badgeText = this.currentChallenge.correctAnswer;
       } else {
@@ -195,7 +195,7 @@ class CatchFruitGame {
     this.activeFruits.splice(index, 1);
 
     let isCorrect = false;
-    if (this.currentChallenge.skillId === 'addition') {
+    if (this.currentChallenge.skillId === 'addition' || this.currentChallenge.skillId === 'subtraction') {
       isCorrect = (fruit.badgeText === this.currentChallenge.correctAnswer);
     } else {
       isCorrect = (fruit.icon === this.currentChallenge.icon);
