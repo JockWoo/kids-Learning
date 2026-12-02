@@ -64,8 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function startMiniGameSession(gameId) {
-    const totalRounds = (gameId === 'coloring') ? 1 : 3;
+    let totalRounds = 3;
+    if (gameId === 'coloring') totalRounds = 1;
     if (gameId === 'spot_diff') {
+      totalRounds = 5;
       spotSceneQueue = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5).slice(0, totalRounds);
     }
     engine.startSession(gameId, totalRounds);
