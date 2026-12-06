@@ -222,6 +222,7 @@ body, html {
 .game-card.treasure { border-color: #FFD43B; background: linear-gradient(180deg, #FFFFFF 0%, #FFF9DB 100%); }
 .game-card.coloring { border-color: #F472B6; background: linear-gradient(180deg, #FFFFFF 0%, #FDF2F8 100%); }
 .game-card.spot { border-color: #38BDF8; background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%); }
+.game-card.maze { border-color: #34D399; background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%); }
 
 .game-card-icon {
   font-size: 4.5rem;
@@ -843,4 +844,122 @@ body, html {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
+}
+
+/* --------------------------------------------------------------------------
+   GAME 6: 🧭 魔法迷宮冒險 MAZE ADVENTURE
+   -------------------------------------------------------------------------- */
+.maze-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
+  border-radius: var(--mg-radius-xl);
+  box-shadow: var(--mg-shadow);
+  border: 4px solid #34D399;
+  padding: 14px 16px;
+  overflow: hidden;
+}
+
+.maze-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.maze-title-badge {
+  background: #FFFFFF;
+  border: 3px solid #10B981;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #065F46;
+}
+
+.maze-diff-group {
+  display: flex;
+  gap: 6px;
+}
+
+.maze-diff-btn {
+  background: #FFFFFF;
+  border: 2.5px solid #CBD5E1;
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #475569;
+  cursor: pointer;
+}
+
+.maze-diff-btn.active {
+  background: #10B981;
+  border-color: #059669;
+  color: #FFFFFF;
+}
+
+.maze-msg-bar {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.maze-board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.maze-canvas {
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  touch-action: none !important;
+  cursor: pointer;
+}
+
+.maze-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.maze-actions button {
+  padding: 10px 18px;
+  font-size: 1.05rem;
+}
+
+.maze-btn-new {
+  background: #FFFFFF;
+  border: 3px solid #A855F7;
+  border-radius: 20px;
+  font-weight: 800;
+  color: #7E22CE;
+  cursor: pointer;
+}
+
+.maze-btn-hint {
+  background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+  border: 3px solid #FFFFFF;
+  border-radius: 20px;
+  font-weight: 900;
+  color: #713F12;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
 }

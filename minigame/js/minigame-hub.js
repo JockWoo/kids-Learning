@@ -98,6 +98,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let challenge;
     if (engine.currentGameId === 'coloring') {
       challenge = { id: 'coloring_session', skillId: 'coloring', difficulty: 1 };
+    } else if (engine.currentGameId === 'maze') {
+      const tiers = ['easy', 'easy', 'medium', 'medium', 'hard'];
+      const tier = tiers[(engine.currentChallengeIndex - 1) % tiers.length];
+      challenge = { id: 'maze_' + Date.now() + '_' + engine.currentChallengeIndex, skillId: 'maze', difficulty: 1, difficultyTier: tier };
     } else if (engine.currentGameId === 'spot_diff') {
       const sceneIndex = spotSceneQueue[engine.currentChallengeIndex - 1];
       challenge = {
@@ -126,6 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
       activeGameInstance = new ColoringGame(stageContainer, engine, audioController);
     } else if (engine.currentGameId === 'spot_diff') {
       activeGameInstance = new SpotDiffGame(stageContainer, engine, audioController);
+    } else if (engine.currentGameId === 'maze') {
+      activeGameInstance = new MazeGame(stageContainer, engine, audioController);
     }
 
     if (activeGameInstance) {
@@ -173,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateStarsUI();
 
   const hashGame = window.location.hash.replace('#', '');
-  if (['coloring', 'spot_diff', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
+  if (['coloring', 'spot_diff', 'maze', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
     startMiniGameSession(hashGame);
   }
 });
