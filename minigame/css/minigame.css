@@ -223,6 +223,8 @@ body, html {
 .game-card.coloring { border-color: #F472B6; background: linear-gradient(180deg, #FFFFFF 0%, #FDF2F8 100%); }
 .game-card.spot { border-color: #38BDF8; background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%); }
 .game-card.maze { border-color: #34D399; background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%); }
+.game-card.memory { border-color: #A78BFA; background: linear-gradient(180deg, #FFFFFF 0%, #F5F3FF 100%); }
+.game-card.sorting { border-color: #FB923C; background: linear-gradient(180deg, #FFFFFF 0%, #FFF7ED 100%); }
 
 .game-card-icon {
   font-size: 4.5rem;
@@ -962,4 +964,317 @@ body, html {
   color: #713F12;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   GAME 7: 🃏 翻翻樂記憶配對 MEMORY MATCH
+   -------------------------------------------------------------------------- */
+.memory-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
+  border-radius: var(--mg-radius-xl);
+  box-shadow: var(--mg-shadow);
+  border: 4px solid #A78BFA;
+  padding: 14px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.memory-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.memory-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.memory-pill-btn {
+  background: #FFFFFF;
+  border: 2.5px solid #DDD6FE;
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #4C1D95;
+  cursor: pointer;
+}
+
+.memory-pill-btn.active {
+  background: #7C3AED;
+  border-color: #6D28D9;
+  color: #FFFFFF;
+}
+
+.memory-pill-btn.theme.active {
+  background: #EC4899;
+  border-color: #DB2777;
+}
+
+.memory-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 16px;
+  padding: 8px 14px;
+}
+
+.memory-progress-badge {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #5B21B6;
+}
+
+.memory-msg-text {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.memory-peek-btn {
+  background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+  border: 2.5px solid #FFFFFF;
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #713F12;
+  cursor: pointer;
+}
+
+.memory-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  align-content: center;
+}
+
+.memory-card {
+  background: transparent;
+  border: none;
+  perspective: 800px;
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  min-height: 68px;
+}
+
+.memory-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.memory-card.flipped .memory-card-inner {
+  transform: rotateY(180deg);
+}
+
+.memory-card-back, .memory-card-front {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+}
+
+.memory-card-back {
+  background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+  border: 4px solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 2.2rem;
+  font-weight: 900;
+}
+
+.memory-card-front {
+  background: #FFFFFF;
+  border: 4px solid #DDD6FE;
+  transform: rotateY(180deg);
+  font-size: 2.8rem;
+}
+
+.memory-card.matched .memory-card-front {
+  background: #ECFDF5;
+  border-color: #22C55E;
+}
+
+/* --------------------------------------------------------------------------
+   GAME 8: 🧩 分類小達人 SMART SORTING MASTER
+   -------------------------------------------------------------------------- */
+.sorting-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-radius: var(--mg-radius-xl);
+  box-shadow: var(--mg-shadow);
+  border: 4px solid #FB923C;
+  padding: 14px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sorting-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sorting-rule-banner {
+  background: #FFFFFF;
+  border: 3.5px solid #F97316;
+  border-radius: 18px;
+  padding: 8px 16px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #9A3412;
+}
+
+.sorting-rule-banner.rule-flash {
+  animation: ruleFlash 0.6s ease 2;
+  background: #FEF08A;
+  border-color: #EF4444;
+  color: #B91C1C;
+}
+
+@keyframes ruleFlash {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.sorting-progress-badge {
+  background: #FFFFFF;
+  border: 3px solid #22C55E;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #15803D;
+}
+
+.sorting-msg-bar {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.sorting-tray {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 22px;
+  border: 3px dashed #FDBA74;
+  padding: 14px;
+  min-height: 120px;
+}
+
+.sorting-block-item {
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 3px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sorting-block-item.active {
+  border-color: #F97316;
+  box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.28);
+  transform: scale(1.08);
+}
+
+.sorting-block-item.sorted {
+  opacity: 0.18;
+  pointer-events: none;
+  transform: scale(0.75);
+}
+
+.sorting-baskets-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.sorting-basket {
+  border: 4px solid #94A3B8;
+  border-radius: 22px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
+}
+
+.sorting-basket:active {
+  transform: scale(0.94);
+}
+
+.sorting-basket-dot {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+}
+
+.sorting-basket-shape {
+  font-size: 2.1rem;
+  color: #4F46E5;
+  line-height: 1;
+}
+
+.sorting-basket-label {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #1E293B;
+}
+
+.basket-pop {
+  animation: basketPop 0.35s ease;
+}
+
+@keyframes basketPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
 }

@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function startMiniGameSession(gameId) {
-    const totalRounds = (gameId === 'coloring') ? 1 : selectedRounds;
+    const totalRounds = (gameId === 'coloring' || gameId === 'memory_match') ? 1 : selectedRounds;
     if (gameId === 'spot_diff') {
       const themeIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
       spotSceneQueue = themeIndices.slice(0, totalRounds);
@@ -98,6 +98,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let challenge;
     if (engine.currentGameId === 'coloring') {
       challenge = { id: 'coloring_session', skillId: 'coloring', difficulty: 1 };
+    } else if (engine.currentGameId === 'memory_match') {
+      challenge = { id: 'memory_' + Date.now(), skillId: 'memory_match', difficulty: 1 };
+    } else if (engine.currentGameId === 'sorting_master') {
+      challenge = { id: 'sorting_' + Date.now() + '_' + engine.currentChallengeIndex, skillId: 'sorting_master', difficulty: 1 };
     } else if (engine.currentGameId === 'maze') {
       const tiers = ['easy', 'easy', 'medium', 'medium', 'hard'];
       const tier = tiers[(engine.currentChallengeIndex - 1) % tiers.length];
@@ -132,6 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
       activeGameInstance = new SpotDiffGame(stageContainer, engine, audioController);
     } else if (engine.currentGameId === 'maze') {
       activeGameInstance = new MazeGame(stageContainer, engine, audioController);
+    } else if (engine.currentGameId === 'memory_match') {
+      activeGameInstance = new MemoryMatchGame(stageContainer, engine, audioController);
+    } else if (engine.currentGameId === 'sorting_master') {
+      activeGameInstance = new SortingMasterGame(stageContainer, engine, audioController);
     }
 
     if (activeGameInstance) {
@@ -179,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateStarsUI();
 
   const hashGame = window.location.hash.replace('#', '');
-  if (['coloring', 'spot_diff', 'maze', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
+  if (['coloring', 'spot_diff', 'maze', 'memory_match', 'sorting_master', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
     startMiniGameSession(hashGame);
   }
 });
