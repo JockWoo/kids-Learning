@@ -521,6 +521,7 @@ class DotCopyGame {
     this.activeFreeStroke = null;
     this.activeDot = null;
     this.hoverDot = null;
+    this.lastAddedWasWrong = false;
     this.clearHint();
   }
 
@@ -685,7 +686,7 @@ class DotCopyGame {
     btnDone.textContent = '🎉 畫好囉！';
     btnDone.addEventListener('click', () => {
       if (!this.isGameActive) return;
-      this.handleVictory();
+      this.verifyAndFinish();
     });
 
     actionsBar.appendChild(btnUndo);
@@ -804,31 +805,191 @@ class DotCopyGame {
   addSnapSegment(r1, c1, r2, c2) {
     const units = this.decomposeSegment(r1, c1, r2, c2);
     let added = false;
+    let addedWrong = false;
     units.forEach((u) => {
       if (!this.drawnSnapEdges.some(e => e.key === u.key)) {
         this.drawnSnapEdges.push(u);
         added = true;
+        if (!this.targetUnitEdges.has(u.key)) {
+          addedWrong = true;
+        }
       }
     });
 
     if (added) {
-      if (this.audio) this.audio.playClick();
+      this.lastAddedWasWrong = addedWrong;
+      if (addedWrong) {
+        if (this.audio) this.audio.playIncorrect();
+      } else {
+        if (this.audio) this.audio.playClick();
+      }
       this.clearHint();
       this.updateMessageBar();
       this.checkSnapCompletion();
     }
   }
 
-  checkSnapCompletion() {
-    if (this.targetUnitEdges.size === 0) return;
+  getSnapEvaluation() {
+    const total = this.targetUnitEdges.size;
     const drawnKeys = new Set(this.drawnSnapEdges.map(e => e.key));
     let matched = 0;
     this.targetUnitEdges.forEach((k) => {
       if (drawnKeys.has(k)) matched++;
     });
+    let extraCount = 0;
+    this.drawnSnapEdges.forEach((e) => {
+      if (!this.targetUnitEdges.has(e.key)) extraCount++;
+    });
+    return {
+      total,
+      matched,
+      extraCount,
+      isExactMatch: total > 0 && matched === total && extraCount === 0
+    };
+  }
 
-    if (matched >= this.targetUnitEdges.size) {
+  pointToSegmentDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  getFreehandEvaluation() {
+    const allPts = [];
+    this.freehandStrokes.forEach((stroke) => {
+      for (let i = 0; i < stroke.length; i++) {
+        allPts.push(stroke[i]);
+        // Interpolate sparse mouse/touch points so fast straight strokes are evenly sampled
+        if (i > 0) {
+          const prev = stroke[i - 1];
+          const dist = Math.hypot(stroke[i].x - prev.x, stroke[i].y - prev.y);
+          const steps = Math.floor(dist / 12);
+          for (let s = 1; s < steps; s++) {
+            const ratio = s / steps;
+            allPts.push({
+              x: prev.x + (stroke[i].x - prev.x) * ratio,
+              y: prev.y + (stroke[i].y - prev.y) * ratio
+            });
+          }
+        }
+      }
+    });
+
+    if (allPts.length < 6) {
+      return { isMatch: false, reason: 'empty', coverageRatio: 0, onTargetRatio: 0 };
+    }
+
+    const targetCoords = [];
+    this.targetUnitEdges.forEach((key) => {
+      const [a, b] = key.split('-');
+      const [r1, c1] = a.split(',').map(Number);
+      const [r2, c2] = b.split(',').map(Number);
+      const p1 = this.getDotCenter(r1, c1);
+      const p2 = this.getDotCenter(r2, c2);
+      targetCoords.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y });
+    });
+
+    if (targetCoords.length === 0) {
+      return { isMatch: false, reason: 'empty', coverageRatio: 0, onTargetRatio: 0 };
+    }
+
+    // 1. Check how many target edges are covered by drawn points
+    let coveredEdges = 0;
+    const coverRadius = 28;
+    targetCoords.forEach((seg) => {
+      let hits = 0;
+      for (const t of [0.2, 0.5, 0.8]) {
+        const sx = seg.x1 + (seg.x2 - seg.x1) * t;
+        const sy = seg.y1 + (seg.y2 - seg.y1) * t;
+        if (allPts.some(pt => Math.hypot(pt.x - sx, pt.y - sy) <= coverRadius)) {
+          hits++;
+        }
+      }
+      if (hits >= 2) coveredEdges++;
+    });
+    const coverageRatio = coveredEdges / targetCoords.length;
+
+    // 2. Check how many drawn points stay near the target figure (anti-scribble)
+    let onTargetPts = 0;
+    const offTargetRadius = 34;
+    allPts.forEach((pt) => {
+      const minD = targetCoords.reduce((best, seg) => {
+        const d = this.pointToSegmentDist(pt.x, pt.y, seg.x1, seg.y1, seg.x2, seg.y2);
+        return d < best ? d : best;
+      }, Infinity);
+      if (minD <= offTargetRadius) onTargetPts++;
+    });
+    const onTargetRatio = onTargetPts / allPts.length;
+
+    const isMatch = coverageRatio >= 0.78 && onTargetRatio >= 0.58;
+    let reason = 'ok';
+    if (!isMatch) {
+      reason = onTargetRatio < 0.58 ? 'off_target' : 'incomplete';
+    }
+    return { isMatch, reason, coverageRatio, onTargetRatio };
+  }
+
+  checkSnapCompletion() {
+    const evalRes = this.getSnapEvaluation();
+    if (evalRes.isExactMatch) {
       this.handleVictory();
+    }
+  }
+
+  verifyAndFinish() {
+    const msgBar = document.getElementById('dotcopy-msg-bar');
+    const shakeBoard = () => {
+      if (this.rightCanvas && this.rightCanvas.parentElement) {
+        const panel = this.rightCanvas.parentElement;
+        panel.classList.remove('spot-shake');
+        void panel.offsetWidth;
+        panel.classList.add('spot-shake');
+      }
+    };
+
+    if (this.drawMode === 'snap') {
+      const evalRes = this.getSnapEvaluation();
+      if (evalRes.isExactMatch) {
+        this.handleVictory();
+        return;
+      }
+      if (this.audio) this.audio.playIncorrect();
+      shakeBoard();
+
+      if (evalRes.extraCount > 0) {
+        if (msgBar) msgBar.textContent = `❌ 有 ${evalRes.extraCount} 條多出來的紅線喔！請按「↩️ 退回一筆」修一下！`;
+        MiniGameEngine.speakMandarin('有幾條多出來的紅線喔，按退回一筆再檢查一下！');
+      } else {
+        const remaining = evalRes.total - evalRes.matched;
+        if (msgBar) msgBar.textContent = `🔍 還沒畫完喔！還差 ${remaining} 條線，點「💡 提示」看看吧！`;
+        MiniGameEngine.speakMandarin(`還沒畫完喔，還差 ${remaining} 條線！`);
+        this.showHint();
+      }
+      return;
+    }
+
+    // Freehand verification
+    const freeRes = this.getFreehandEvaluation();
+    if (freeRes.isMatch) {
+      this.handleVictory();
+      return;
+    }
+
+    if (this.audio) this.audio.playIncorrect();
+    shakeBoard();
+    if (freeRes.reason === 'empty') {
+      if (msgBar) msgBar.textContent = '✏️ 右邊還是空的喔！照著左邊在點點上畫圖吧！';
+      MiniGameEngine.speakMandarin('右邊還沒畫圖喔，照著左邊畫畫看！');
+    } else if (freeRes.reason === 'off_target') {
+      if (msgBar) msgBar.textContent = '⚠️ 有些線畫到別的地方去囉！按「🧹 清除重畫」對準點點畫吧！';
+      MiniGameEngine.speakMandarin('有些線畫歪囉，對準點點再畫一次吧！');
+    } else {
+      if (msgBar) msgBar.textContent = '🔍 還沒畫完整喔！再看看左邊少畫了哪一條線？';
+      MiniGameEngine.speakMandarin('還沒畫完喔，再檢查一下左邊的圖案！');
     }
   }
 
@@ -837,17 +998,16 @@ class DotCopyGame {
     if (!msgBar) return;
 
     if (this.drawMode === 'freehand') {
-      msgBar.textContent = '🖍️ 自由手寫模式：像拿彩色筆一樣在右邊照著畫，畫好按「🎉 畫好囉！」';
+      msgBar.textContent = '🖍️ 自由手寫模式：對準點點照著左邊畫，畫好按「🎉 畫好囉！」';
       return;
     }
 
-    const drawnKeys = new Set(this.drawnSnapEdges.map(e => e.key));
-    let matched = 0;
-    this.targetUnitEdges.forEach((k) => {
-      if (drawnKeys.has(k)) matched++;
-    });
-
-    msgBar.textContent = `📍 點點連線進度：${matched} / ${this.targetUnitEdges.size} 段（手指滑過點點就會自動連起來！）`;
+    const evalRes = this.getSnapEvaluation();
+    if (evalRes.extraCount > 0) {
+      msgBar.textContent = `⚠️ 有 ${evalRes.extraCount} 條線畫錯囉（紅線），請按「↩️ 退回一筆」修改！（進度 ${evalRes.matched}/${evalRes.total}）`;
+    } else {
+      msgBar.textContent = `📍 點點連線進度：${evalRes.matched} / ${evalRes.total} 段（照著左邊連起來！）`;
+    }
   }
 
   showHint() {
@@ -953,13 +1113,14 @@ class DotCopyGame {
     }
 
     ctx.save();
-    ctx.strokeStyle = '#1E293B';
     ctx.lineWidth = 10;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     this.drawnSnapEdges.forEach((edge) => {
       const p1 = this.getDotCenter(edge.r1, edge.c1);
       const p2 = this.getDotCenter(edge.r2, edge.c2);
+      const isValid = this.targetUnitEdges.has(edge.key);
+      ctx.strokeStyle = isValid ? '#1E293B' : '#EF4444';
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
