@@ -102,6 +102,10 @@ document.addEventListener('DOMContentLoaded', () => {
       challenge = { id: 'memory_' + Date.now(), skillId: 'memory_match', difficulty: 1 };
     } else if (engine.currentGameId === 'sorting_master') {
       challenge = { id: 'sorting_' + Date.now() + '_' + engine.currentChallengeIndex, skillId: 'sorting_master', difficulty: 1 };
+    } else if (engine.currentGameId === 'dot_copy') {
+      const tiers = ['easy', 'medium', 'medium', 'hard', 'hard'];
+      const tier = tiers[(engine.currentChallengeIndex - 1) % tiers.length];
+      challenge = { id: 'dotcopy_' + Date.now() + '_' + engine.currentChallengeIndex, skillId: 'dot_copy', difficulty: 1, difficultyTier: tier };
     } else if (engine.currentGameId === 'maze') {
       const tiers = ['easy', 'easy', 'medium', 'medium', 'hard'];
       const tier = tiers[(engine.currentChallengeIndex - 1) % tiers.length];
@@ -140,6 +144,8 @@ document.addEventListener('DOMContentLoaded', () => {
       activeGameInstance = new MemoryMatchGame(stageContainer, engine, audioController);
     } else if (engine.currentGameId === 'sorting_master') {
       activeGameInstance = new SortingMasterGame(stageContainer, engine, audioController);
+    } else if (engine.currentGameId === 'dot_copy') {
+      activeGameInstance = new DotCopyGame(stageContainer, engine, audioController);
     }
 
     if (activeGameInstance) {
@@ -187,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateStarsUI();
 
   const hashGame = window.location.hash.replace('#', '');
-  if (['coloring', 'spot_diff', 'maze', 'memory_match', 'sorting_master', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
+  if (['coloring', 'spot_diff', 'maze', 'memory_match', 'sorting_master', 'dot_copy', 'catch_fruit', 'feed_monster', 'treasure_box'].includes(hashGame)) {
     startMiniGameSession(hashGame);
   }
 });

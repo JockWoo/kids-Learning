@@ -225,6 +225,7 @@ body, html {
 .game-card.maze { border-color: #34D399; background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%); }
 .game-card.memory { border-color: #A78BFA; background: linear-gradient(180deg, #FFFFFF 0%, #F5F3FF 100%); }
 .game-card.sorting { border-color: #FB923C; background: linear-gradient(180deg, #FFFFFF 0%, #FFF7ED 100%); }
+.game-card.dotcopy { border-color: #0EA5E9; background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%); }
 
 .game-card-icon {
   font-size: 4.5rem;
@@ -1277,4 +1278,157 @@ body, html {
 @keyframes basketPop {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.1); }
+}
+
+/* --------------------------------------------------------------------------
+   GAME 9: 📐 點點臨摹畫圖 DOT-GRID COPY WORKBOOK
+   -------------------------------------------------------------------------- */
+.dotcopy-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
+  border-radius: var(--mg-radius-xl);
+  box-shadow: var(--mg-shadow);
+  border: 4px solid #38BDF8;
+  padding: 12px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dotcopy-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dotcopy-title-badge {
+  background: #FFFFFF;
+  border: 3px solid #0EA5E9;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #0369A1;
+}
+
+.dotcopy-pill-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dotcopy-pill-btn {
+  background: #FFFFFF;
+  border: 2.5px solid #BAE6FD;
+  border-radius: 14px;
+  padding: 5px 11px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0369A1;
+  cursor: pointer;
+}
+
+.dotcopy-pill-btn.active {
+  background: #0284C7;
+  border-color: #0369A1;
+  color: #FFFFFF;
+}
+
+.dotcopy-pill-btn.mode.active {
+  background: #F97316;
+  border-color: #EA580C;
+}
+
+.dotcopy-msg-bar {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.dotcopy-boards-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+  min-height: 0;
+}
+
+@media (max-width: 680px) {
+  .dotcopy-boards-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.dotcopy-panel {
+  background: #FFFFFF;
+  border: 4px solid #FFFFFF;
+  border-radius: 22px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dotcopy-panel-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.dotcopy-canvas {
+  width: 100%;
+  max-width: 350px;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  display: block;
+}
+
+.dotcopy-canvas.interactive {
+  touch-action: none !important;
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+.dotcopy-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dotcopy-actions button {
+  padding: 9px 15px;
+  font-size: 0.98rem;
+}
+
+.dotcopy-btn-new {
+  background: #FFFFFF;
+  border: 3px solid #A855F7;
+  border-radius: 20px;
+  font-weight: 800;
+  color: #7E22CE;
+  cursor: pointer;
+}
+
+.dotcopy-btn-hint {
+  background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+  border: 3px solid #FFFFFF;
+  border-radius: 20px;
+  font-weight: 900;
+  color: #713F12;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
 }
