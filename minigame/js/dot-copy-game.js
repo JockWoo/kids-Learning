@@ -1,13 +1,7 @@
 /**
- * DotCopyGame - 📐 點點臨摹畫圖 (運筆能力・空間對稱・專注力訓練)
- * Inspired by preschool dot-grid copy workbooks:
- * - Left board: Example figure on a sky-blue dot grid
- * - Right board: Blank dot grid for the child to copy the exact figure
- * - Features:
- *   - Procedural random connected & symmetrical dot-grid generator + classic recognizable figures (House, Boat, Rocket, Tree, Fish, Crown, Car, Robot)
- *   - 3 Difficulty tiers: 🌱 簡單 (5×5), ⭐ 標準 (6×6), 🚀 挑戰 (7×7)
- *   - Smart Dot-to-Dot Snap mode (auto-splits collinear segments & auto-celebrates when matching!) + Freehand Marker mode
- *   - Undo, Clear, Hint next line, and Random New Pattern buttons
+ * DotCopyGame - 📐 點點臨摹畫圖 (真實物體圖庫＋隨機變化引擎)
+ * Every generated pattern is a recognizable real-world object (House, Boat, Car, Plane, Fish,
+ * Butterfly, Cat, Ice Cream, Cake, Umbrella, etc.) with parametric variations, mirroring, and grid shifts!
  */
 class DotCopyGame {
   constructor(stageEl, engine, audio) {
@@ -20,11 +14,11 @@ class DotCopyGame {
     this.gridSize = 6;
 
     this.drawMode = 'snap'; // 'snap' | 'freehand'
-    this.currentPattern = null; // { title, size, edges: [[r1,c1,r2,c2], ...] }
-    this.targetUnitEdges = new Set(); // normalized atomic edge keys
+    this.currentPattern = null; // { id, title, size, edges: [[r1,c1,r2,c2], ...] }
+    this.targetUnitEdges = new Set();
 
-    this.drawnSnapEdges = []; // [{ key, r1, c1, r2, c2 }]
-    this.freehandStrokes = []; // [[{x, y}, ...], ...]
+    this.drawnSnapEdges = [];
+    this.freehandStrokes = [];
     this.activeFreeStroke = null;
 
     this.isPointerDown = false;
@@ -62,9 +56,6 @@ class DotCopyGame {
     return `${r2},${c2}-${r1},${c1}`;
   }
 
-  /**
-   * Decompose a segment into atomic unit grid steps so swiping across middle dots matches seamlessly
-   */
   decomposeSegment(r1, c1, r2, c2) {
     const dr = r2 - r1;
     const dc = c2 - c1;
@@ -87,244 +78,417 @@ class DotCopyGame {
   }
 
   /**
-   * Classic 6x6 recognizable workbook figures (normalized to 6x6, adaptable via mirror)
+   * 22 Recognizable Real-World Object Blueprints with Parametric Variations!
+   * Each blueprint specifies minSize (5 or 6) and a builder(size) returning { id, title, edges }.
    */
-  getPresetTemplates6x6() {
+  getObjectBlueprints() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
     return [
       {
-        title: '🏠 小房子',
-        edges: [
-          // Roof
-          [2, 0, 0, 2], [0, 2, 2, 4], [2, 0, 2, 4],
-          // Chimney
-          [0, 3, 0, 4], [0, 3, 1, 3], [0, 4, 2, 4],
-          // Walls
-          [2, 1, 5, 1], [5, 1, 5, 3], [2, 3, 5, 3],
-          // Door
-          [5, 2, 3, 2], [3, 2, 3, 3]
-        ]
+        id: 'house',
+        minSize: 5,
+        build: () => {
+          const hasChimney = Math.random() < 0.75;
+          const doorCol = pick([1, 2]);
+          const edges = [
+            // Roof
+            [2, 0, 0, 2], [0, 2, 2, 4], [2, 0, 2, 4],
+            // Walls
+            [2, 1, 4, 1], [4, 1, 4, 3], [2, 3, 4, 3],
+            // Door
+            [4, doorCol, 3, doorCol], [3, doorCol, 3, doorCol + 1], [3, doorCol + 1, 4, doorCol + 1]
+          ];
+          if (hasChimney) {
+            edges.push([0, 3, 0, 4], [0, 3, 1, 3], [0, 4, 2, 4]);
+          }
+          return { id: 'house', title: '🏠 小房子', edges };
+        }
       },
       {
-        title: '⛵ 小帆船',
-        edges: [
-          // Hull
-          [4, 0, 4, 5], [4, 0, 5, 1], [5, 1, 5, 4], [5, 4, 4, 5],
-          // Mast & Sail
-          [0, 2, 4, 2], [0, 2, 3, 4], [3, 4, 3, 2]
-        ]
+        id: 'tall_house',
+        minSize: 6,
+        build: () => {
+          const hasWindow = Math.random() < 0.7;
+          const edges = [
+            [2, 0, 0, 2], [0, 2, 2, 4], [2, 0, 2, 4],
+            [0, 3, 0, 4], [0, 3, 1, 3], [0, 4, 2, 4],
+            [2, 1, 5, 1], [5, 1, 5, 3], [2, 3, 5, 3],
+            [5, 2, 3, 2], [3, 2, 3, 3]
+          ];
+          if (hasWindow) {
+            edges.push([3, 1, 4, 1]); // window accent on wall
+          }
+          return { id: 'tall_house', title: '🏡 雙層小屋', edges };
+        }
       },
       {
-        title: '🚀 太空火箭',
-        edges: [
-          // Nose cone
-          [0, 2, 1, 1], [0, 2, 1, 3],
-          // Body
-          [1, 1, 4, 1], [1, 3, 4, 3], [4, 1, 4, 3],
-          // Left & Right Fins
-          [3, 1, 4, 0], [4, 0, 4, 1],
-          [3, 3, 4, 4], [4, 4, 4, 3],
-          // Flame
-          [4, 1, 5, 2], [5, 2, 4, 3]
-        ]
+        id: 'boat',
+        minSize: 5,
+        build: () => {
+          const hasFlag = Math.random() < 0.6;
+          const edges = [
+            // Hull
+            [3, 0, 3, 4], [3, 0, 4, 1], [4, 1, 4, 3], [4, 3, 3, 4],
+            // Mast & Sail
+            [0, 2, 3, 2], [0, 2, 2, 4], [2, 4, 2, 2]
+          ];
+          if (hasFlag) {
+            edges.push([0, 2, 0, 1], [0, 1, 1, 2]);
+          }
+          return { id: 'boat', title: '⛵ 小帆船', edges };
+        }
       },
       {
-        title: '🎄 聖誕樹',
-        edges: [
-          // Top tier
-          [0, 2, 2, 1], [0, 2, 2, 3], [2, 1, 2, 3],
-          // Bottom tier
-          [2, 2, 4, 0], [2, 2, 4, 4], [4, 0, 4, 4],
-          // Trunk
-          [4, 2, 5, 2]
-        ]
+        id: 'car',
+        minSize: 5,
+        build: () => {
+          const edges = [
+            // Cabin
+            [2, 1, 1, 2], [1, 2, 1, 3], [1, 3, 2, 4],
+            // Body
+            [2, 0, 2, 4], [2, 0, 3, 0], [3, 0, 3, 4], [3, 4, 2, 4],
+            // Wheels (diamond/square)
+            [3, 1, 4, 1], [3, 3, 4, 3]
+          ];
+          return { id: 'car', title: '🚗 小汽車', edges };
+        }
       },
       {
-        title: '🐟 小魚兒',
-        edges: [
-          // Body diamond
-          [2, 1, 1, 2], [1, 2, 2, 4], [2, 4, 3, 2], [3, 2, 2, 1],
-          // Tail
-          [2, 4, 1, 5], [1, 5, 3, 5], [3, 5, 2, 4]
-        ]
+        id: 'truck',
+        minSize: 6,
+        build: () => {
+          const edges = [
+            // Cargo box
+            [1, 0, 1, 3], [1, 3, 4, 3], [4, 3, 4, 0], [4, 0, 1, 0],
+            // Cab
+            [2, 3, 2, 4], [2, 4, 3, 5], [3, 5, 4, 5], [4, 5, 4, 3],
+            // Wheels
+            [4, 1, 5, 1], [4, 4, 5, 4]
+          ];
+          return { id: 'truck', title: '🚚 小貨車', edges };
+        }
       },
       {
-        title: '👑 小皇冠',
-        edges: [
-          [4, 0, 1, 0], [1, 0, 3, 1], [3, 1, 1, 2],
-          [1, 2, 3, 3], [3, 3, 1, 4], [1, 4, 4, 4],
-          [4, 0, 4, 4]
-        ]
+        id: 'train',
+        minSize: 6,
+        build: () => {
+          const edges = [
+            // Smokestack
+            [0, 1, 1, 1], [0, 1, 0, 2], [0, 2, 2, 2],
+            // Engine body
+            [2, 0, 2, 3], [2, 0, 4, 0], [4, 0, 4, 5],
+            // Cabin
+            [1, 3, 1, 5], [1, 5, 4, 5], [1, 3, 4, 3],
+            // Wheels
+            [4, 1, 5, 1], [4, 4, 5, 4]
+          ];
+          return { id: 'train', title: '🚂 小火車', edges };
+        }
       },
       {
-        title: '🦋 花蝴蝶',
-        edges: [
-          // Body
-          [1, 2, 4, 2],
-          // Left wing
-          [2, 2, 1, 0], [1, 0, 3, 0], [3, 0, 2, 2],
-          [3, 2, 4, 1], [4, 1, 3, 0],
-          // Right wing
-          [2, 2, 1, 4], [1, 4, 3, 4], [3, 4, 2, 2],
-          [3, 2, 4, 3], [4, 3, 3, 4]
-        ]
+        id: 'rocket',
+        minSize: 5,
+        build: () => {
+          const hasFlame = Math.random() < 0.7;
+          const edges = [
+            [0, 2, 1, 1], [0, 2, 1, 3],
+            [1, 1, 3, 1], [1, 3, 3, 3], [3, 1, 3, 3],
+            [2, 1, 3, 0], [3, 0, 3, 1],
+            [2, 3, 3, 4], [3, 4, 3, 3]
+          ];
+          if (hasFlame) {
+            edges.push([3, 1, 4, 2], [4, 2, 3, 3]);
+          }
+          return { id: 'rocket', title: '🚀 太空火箭', edges };
+        }
       },
       {
-        title: '🤖 機器人',
-        edges: [
-          // Antenna
-          [0, 2, 1, 2],
-          // Head
-          [1, 1, 1, 3], [1, 3, 2, 3], [2, 3, 2, 1], [2, 1, 1, 1],
-          // Body
-          [2, 1, 4, 1], [4, 1, 4, 3], [4, 3, 2, 3],
-          // Arms
-          [3, 1, 2, 0], [3, 3, 2, 4],
-          // Legs
-          [4, 1, 5, 1], [4, 3, 5, 3]
-        ]
+        id: 'plane',
+        minSize: 5,
+        build: () => ({
+          id: 'plane',
+          title: '✈️ 小飛機',
+          edges: [
+            // Fuselage
+            [2, 0, 2, 4],
+            // Wings
+            [0, 2, 4, 2], [0, 2, 2, 3], [4, 2, 2, 3],
+            // Tail
+            [1, 0, 2, 1], [2, 0, 1, 0]
+          ]
+        })
+      },
+      {
+        id: 'fish',
+        minSize: 5,
+        build: () => ({
+          id: 'fish',
+          title: '🐟 小魚兒',
+          edges: [
+            [2, 0, 1, 1], [1, 1, 2, 3], [2, 3, 3, 1], [3, 1, 2, 0],
+            [2, 3, 1, 4], [1, 4, 3, 4], [3, 4, 2, 3]
+          ]
+        })
+      },
+      {
+        id: 'butterfly',
+        minSize: 5,
+        build: () => {
+          const hasAntenna = Math.random() < 0.7;
+          const edges = [
+            [1, 2, 4, 2],
+            [2, 2, 1, 0], [1, 0, 3, 0], [3, 0, 2, 2],
+            [3, 2, 4, 1], [4, 1, 3, 0],
+            [2, 2, 1, 4], [1, 4, 3, 4], [3, 4, 2, 2],
+            [3, 2, 4, 3], [4, 3, 3, 4]
+          ];
+          if (hasAntenna) {
+            edges.push([1, 2, 0, 1], [1, 2, 0, 3]);
+          }
+          return { id: 'butterfly', title: '🦋 花蝴蝶', edges };
+        }
+      },
+      {
+        id: 'cat',
+        minSize: 5,
+        build: () => ({
+          id: 'cat',
+          title: '🐱 小貓咪',
+          edges: [
+            // Ears
+            [2, 1, 0, 1], [0, 1, 1, 2], [1, 2, 1, 3], [1, 3, 0, 4], [0, 4, 2, 4],
+            // Face
+            [2, 1, 4, 2], [4, 2, 4, 3], [4, 3, 2, 4],
+            // Whiskers
+            [3, 0, 3, 1], [3, 4, 3, 5]
+          ].map(([r1, c1, r2, c2]) => [r1, Math.min(4, c1), r2, Math.min(4, c2)])
+            .filter(([r1, c1, r2, c2]) => !(r1 === r2 && c1 === c2))
+        })
+      },
+      {
+        id: 'duck',
+        minSize: 6,
+        build: () => ({
+          id: 'duck',
+          title: '🐥 小鴨子',
+          edges: [
+            // Beak
+            [2, 0, 2, 1], [2, 1, 1, 1],
+            // Head
+            [1, 1, 0, 2], [0, 2, 1, 3], [1, 3, 2, 2],
+            // Body
+            [2, 2, 3, 4], [3, 4, 2, 5], [2, 5, 4, 4], [4, 4, 4, 2], [4, 2, 2, 1],
+            // Legs
+            [4, 2, 5, 2], [4, 3, 5, 3]
+          ]
+        })
+      },
+      {
+        id: 'tree',
+        minSize: 5,
+        build: () => ({
+          id: 'tree',
+          title: '🎄 聖誕樹',
+          edges: [
+            [0, 2, 2, 1], [0, 2, 2, 3], [2, 1, 2, 3],
+            [2, 2, 3, 0], [2, 2, 3, 4], [3, 0, 3, 4],
+            [3, 2, 4, 2]
+          ]
+        })
+      },
+      {
+        id: 'mushroom',
+        minSize: 5,
+        build: () => ({
+          id: 'mushroom',
+          title: '🍄 大蘑菇',
+          edges: [
+            // Cap
+            [2, 0, 0, 2], [0, 2, 2, 4], [2, 0, 2, 4],
+            // Stem
+            [2, 1, 4, 1], [4, 1, 4, 3], [4, 3, 2, 3]
+          ]
+        })
+      },
+      {
+        id: 'flower',
+        minSize: 5,
+        build: () => {
+          const leafRight = Math.random() < 0.5;
+          const edges = [
+            // Tulip cup
+            [0, 1, 2, 1], [2, 1, 2, 3], [2, 3, 0, 3],
+            [0, 1, 1, 2], [1, 2, 0, 3],
+            // Stem
+            [2, 2, 4, 2]
+          ];
+          if (leafRight) {
+            edges.push([4, 2, 3, 4], [3, 4, 4, 3]);
+          } else {
+            edges.push([4, 2, 3, 0], [3, 0, 4, 1]);
+          }
+          return { id: 'flower', title: '🌷 鬱金香花', edges };
+        }
+      },
+      {
+        id: 'umbrella',
+        minSize: 5,
+        build: () => ({
+          id: 'umbrella',
+          title: '☂️ 小雨傘',
+          edges: [
+            [2, 0, 0, 2], [0, 2, 2, 4], [2, 0, 2, 4],
+            [2, 2, 4, 2], [4, 2, 4, 1], [4, 1, 3, 1]
+          ]
+        })
+      },
+      {
+        id: 'icecream',
+        minSize: 5,
+        build: () => ({
+          id: 'icecream',
+          title: '🍦 冰淇淋甜筒',
+          edges: [
+            // Scoop
+            [2, 1, 1, 1], [1, 1, 0, 2], [0, 2, 1, 3], [1, 3, 2, 3], [2, 1, 2, 3],
+            // Cone
+            [2, 1, 4, 2], [4, 2, 2, 3]
+          ]
+        })
+      },
+      {
+        id: 'cake',
+        minSize: 5,
+        build: () => {
+          const candles = pick([1, 2]);
+          const edges = [
+            // Base
+            [2, 0, 2, 4], [2, 4, 4, 4], [4, 4, 4, 0], [4, 0, 2, 0]
+          ];
+          if (candles === 1) {
+            edges.push([2, 2, 0, 2]);
+          } else {
+            edges.push([2, 1, 0, 1], [2, 3, 0, 3]);
+          }
+          return { id: 'cake', title: '🎂 生日蛋糕', edges };
+        }
+      },
+      {
+        id: 'cup',
+        minSize: 5,
+        build: () => ({
+          id: 'cup',
+          title: '☕ 小茶杯',
+          edges: [
+            [1, 1, 4, 1], [4, 1, 4, 3], [4, 3, 1, 3], [1, 1, 1, 3],
+            // Handle
+            [1, 3, 1, 4], [1, 4, 3, 4], [3, 4, 3, 3]
+          ]
+        })
+      },
+      {
+        id: 'gift',
+        minSize: 5,
+        build: () => ({
+          id: 'gift',
+          title: '🎁 禮物盒',
+          edges: [
+            [1, 1, 1, 3], [1, 3, 4, 3], [4, 3, 4, 1], [4, 1, 1, 1],
+            // Ribbon
+            [1, 2, 4, 2], [2, 1, 2, 3],
+            // Bow
+            [1, 2, 0, 1], [1, 2, 0, 3]
+          ]
+        })
+      },
+      {
+        id: 'kite',
+        minSize: 5,
+        build: () => ({
+          id: 'kite',
+          title: '🪁 大風箏',
+          edges: [
+            [0, 2, 2, 1], [2, 1, 3, 2], [3, 2, 2, 3], [2, 3, 0, 2],
+            [0, 2, 3, 2], [2, 1, 2, 3],
+            // Tail
+            [3, 2, 4, 3], [4, 3, 4, 4]
+          ]
+        })
+      },
+      {
+        id: 'crown',
+        minSize: 5,
+        build: () => ({
+          id: 'crown',
+          title: '👑 小皇冠',
+          edges: [
+            [4, 0, 1, 0], [1, 0, 3, 1], [3, 1, 1, 2],
+            [1, 2, 3, 3], [3, 3, 1, 4], [1, 4, 4, 4],
+            [4, 0, 4, 4]
+          ]
+        })
+      },
+      {
+        id: 'robot',
+        minSize: 6,
+        build: () => ({
+          id: 'robot',
+          title: '🤖 機器人',
+          edges: [
+            [0, 2, 1, 2],
+            [1, 1, 1, 3], [1, 3, 2, 3], [2, 3, 2, 1], [2, 1, 1, 1],
+            [2, 1, 4, 1], [4, 1, 4, 3], [4, 3, 2, 3],
+            [3, 1, 2, 0], [3, 3, 2, 4],
+            [4, 1, 5, 1], [4, 3, 5, 3]
+          ]
+        })
       }
     ];
   }
 
   /**
-   * Procedural Random Dot-Grid Pattern Generator
-   * Creates either a symmetric butterfly/crown/geometric shape OR a random connected polyline/polygon
+   * Generate a random recognizable object pattern (avoiding consecutive repeats,
+   * applying horizontal mirror & random grid placement on larger grids).
    */
   generateRandomPattern(size) {
-    // On 6x6, 40% chance to pick a classic picture (with random horizontal mirror & random col shift!)
-    if (size === 6 && Math.random() < 0.4) {
-      const presets = this.getPresetTemplates6x6();
-      const tpl = presets[Math.floor(Math.random() * presets.length)];
-      const mirror = Math.random() < 0.5;
-      const shiftC = Math.random() < 0.5 ? 1 : 0;
+    const blueprints = this.getObjectBlueprints().filter(b => b.minSize <= size);
+    const nonRecent = blueprints.filter(b => !DotCopyGame._recentObjectIds.includes(b.id));
+    const pool = nonRecent.length > 0 ? nonRecent : blueprints;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
 
-      const edges = tpl.edges.map(([r1, c1, r2, c2]) => {
-        let nc1 = mirror ? (5 - c1) : c1;
-        let nc2 = mirror ? (5 - c2) : c2;
-        return [r1, Math.min(5, Math.max(0, nc1 + (mirror ? 0 : shiftC))), r2, Math.min(5, Math.max(0, nc2 + (mirror ? 0 : shiftC)))];
-      }).map(([r1, c1, r2, c2]) => {
-        // Keep exact bounds check
-        if (c1 < 0 || c1 >= size || c2 < 0 || c2 >= size) return [r1, 0, r2, 0];
-        return [r1, c1, r2, c2];
-      });
-
-      // Fallback cleanly to exact preset if shift went out of bounds
-      const valid = tpl.edges.every(([, c1, , c2]) => (c1 + shiftC < size && c2 + shiftC < size));
-      const finalEdges = valid && !mirror
-        ? tpl.edges.map(([r1, c1, r2, c2]) => [r1, c1 + shiftC, r2, c2 + shiftC])
-        : (mirror ? tpl.edges.map(([r1, c1, r2, c2]) => [r1, 5 - c1, r2, 5 - c2]) : tpl.edges);
-
-      return { title: tpl.title, size, edges: finalEdges };
+    DotCopyGame._recentObjectIds.push(chosen.id);
+    if (DotCopyGame._recentObjectIds.length > 6) {
+      DotCopyGame._recentObjectIds.shift();
     }
 
-    // Otherwise procedurally generate a brand-new symmetric or random connected path!
-    const useSymmetric = Math.random() < 0.6;
-    if (useSymmetric) {
-      return this.generateSymmetricPattern(size);
-    }
-    return this.generateConnectedWalkPattern(size);
-  }
+    const built = chosen.build();
 
-  generateSymmetricPattern(size) {
-    const mid = Math.floor(size / 2);
-    const stepCount = size === 5 ? 4 : (size === 6 ? 5 : 6);
-    const edges = [];
+    // Compute bounding box of built pattern so we can safely mirror or shift within `size x size`
+    let maxR = 0;
+    let maxC = 0;
+    built.edges.forEach(([r1, c1, r2, c2]) => {
+      maxR = Math.max(maxR, r1, r2);
+      maxC = Math.max(maxC, c1, c2);
+    });
 
-    // Start near top-center
-    let r = Math.floor(Math.random() * 2);
-    let c = mid - 1;
-    if (c < 0) c = 0;
+    const maxShiftR = Math.max(0, size - 1 - maxR);
+    const maxShiftC = Math.max(0, size - 1 - maxC);
+    const shiftR = maxShiftR > 0 ? Math.floor(Math.random() * (maxShiftR + 1)) : 0;
+    const shiftC = maxShiftC > 0 ? Math.floor(Math.random() * (maxShiftC + 1)) : 0;
+    const mirror = Math.random() < 0.5;
 
-    // Optionally connect top across symmetry axis
-    if (size % 2 === 1) {
-      c = mid;
-    }
-
-    const visited = new Set([`${r},${c}`]);
-    for (let i = 0; i < stepCount; i++) {
-      const candidates = [];
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue;
-          const nr = r + dr;
-          const nc = c + dc;
-          if (nr >= 0 && nr < size && nc >= 0 && nc <= Math.floor((size - 1) / 2)) {
-            if (!visited.has(`${nr},${nc}`) || i === stepCount - 1) {
-              candidates.push({ nr, nc });
-            }
-          }
-        }
-      }
-      if (candidates.length === 0) break;
-      const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      edges.push([r, c, pick.nr, pick.nc]);
-      const mirrorC1 = size - 1 - c;
-      const mirrorC2 = size - 1 - pick.nc;
-      if (!(c === mirrorC1 && pick.nc === mirrorC2)) {
-        edges.push([r, mirrorC1, pick.nr, mirrorC2]);
-      }
-      r = pick.nr;
-      c = pick.nc;
-      visited.add(`${r},${c}`);
-    }
-
-    // Ensure at least 4 edges
-    if (edges.length < 4) {
-      return this.generateConnectedWalkPattern(size);
-    }
+    const finalEdges = built.edges.map(([r1, c1, r2, c2]) => {
+      const nc1 = mirror ? (maxC - c1) : c1;
+      const nc2 = mirror ? (maxC - c2) : c2;
+      return [r1 + shiftR, nc1 + shiftC, r2 + shiftR, nc2 + shiftC];
+    });
 
     return {
-      title: '✨ 魔法對稱圖形',
+      id: built.id,
+      title: built.title,
       size,
-      edges
-    };
-  }
-
-  generateConnectedWalkPattern(size) {
-    const targetSteps = size === 5 ? 5 : (size === 6 ? 7 : 9);
-    const edges = [];
-    const usedKeys = new Set();
-
-    let r = Math.floor(Math.random() * (size - 2)) + 1;
-    let c = Math.floor(Math.random() * (size - 2)) + 1;
-    const startR = r;
-    const startC = c;
-
-    for (let i = 0; i < targetSteps; i++) {
-      const candidates = [];
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue;
-          const nr = r + dr;
-          const nc = c + dc;
-          if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
-            const key = this.edgeKey(r, c, nr, nc);
-            if (!usedKeys.has(key)) {
-              candidates.push({ nr, nc, key });
-            }
-          }
-        }
-      }
-      if (candidates.length === 0) break;
-      const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      edges.push([r, c, pick.nr, pick.nc]);
-      usedKeys.add(pick.key);
-      r = pick.nr;
-      c = pick.nc;
-    }
-
-    // Close loop if adjacent to start and > 3 edges
-    if (edges.length >= 3 && Math.abs(r - startR) <= 1 && Math.abs(c - startC) <= 1 && !(r === startR && c === startC)) {
-      const closeKey = this.edgeKey(r, c, startR, startC);
-      if (!usedKeys.has(closeKey)) {
-        edges.push([r, c, startR, startC]);
-      }
-    }
-
-    return {
-      title: '🎨 創意連線圖形',
-      size,
-      edges
+      edges: finalEdges
     };
   }
 
@@ -340,7 +504,7 @@ class DotCopyGame {
     this.engine.startChallenge();
     this.initPuzzle();
     this.renderStage();
-    MiniGameEngine.speakMandarin('看看左邊的圖案，在右邊點點上畫出一樣的圖形吧！');
+    MiniGameEngine.speakMandarin(`這一關是${this.currentPattern.title.replace(/^[^\u4e00-\u9fa5]+/, '')}，照著左邊在右邊畫出來吧！`);
   }
 
   initPuzzle() {
@@ -366,7 +530,6 @@ class DotCopyGame {
     const container = document.createElement('div');
     container.className = 'dotcopy-stage';
 
-    // Top Bar
     const topBar = document.createElement('div');
     topBar.className = 'dotcopy-topbar';
 
@@ -379,7 +542,6 @@ class DotCopyGame {
     titleBadge.id = 'dotcopy-title-badge';
     titleBadge.textContent = `${roundPrefix}${this.currentPattern.title}`;
 
-    // Difficulty Pills
     const diffGroup = document.createElement('div');
     diffGroup.className = 'dotcopy-pill-group';
     [
@@ -400,7 +562,6 @@ class DotCopyGame {
       diffGroup.appendChild(btn);
     });
 
-    // Mode Switcher (Snap vs Freehand)
     const modeGroup = document.createElement('div');
     modeGroup.className = 'dotcopy-pill-group';
     [
@@ -426,17 +587,14 @@ class DotCopyGame {
     topBar.appendChild(modeGroup);
     container.appendChild(topBar);
 
-    // Status / Message Bar
     const msgBar = document.createElement('div');
     msgBar.className = 'dotcopy-msg-bar';
     msgBar.id = 'dotcopy-msg-bar';
     container.appendChild(msgBar);
 
-    // Side-by-Side Dot Grids
     const boardsRow = document.createElement('div');
     boardsRow.className = 'dotcopy-boards-row';
 
-    // Left Board (Example)
     const leftPanel = document.createElement('div');
     leftPanel.className = 'dotcopy-panel';
     const leftLabel = document.createElement('div');
@@ -452,7 +610,6 @@ class DotCopyGame {
     leftPanel.appendChild(leftLabel);
     leftPanel.appendChild(this.leftCanvas);
 
-    // Right Board (Blank Interactive Dot Grid)
     const rightPanel = document.createElement('div');
     rightPanel.className = 'dotcopy-panel';
     const rightLabel = document.createElement('div');
@@ -472,7 +629,6 @@ class DotCopyGame {
     boardsRow.appendChild(rightPanel);
     container.appendChild(boardsRow);
 
-    // Bottom Actions
     const actionsBar = document.createElement('div');
     actionsBar.className = 'dotcopy-actions';
 
@@ -512,7 +668,7 @@ class DotCopyGame {
       if (this.audio) this.audio.playClick();
       this.initPuzzle();
       this.renderStage();
-      MiniGameEngine.speakMandarin('換好新題目囉！照著左邊畫畫看！');
+      MiniGameEngine.speakMandarin(`換好${this.currentPattern.title.replace(/^[^\u4e00-\u9fa5]+/, '')}囉！照著畫畫看！`);
     });
 
     const btnHint = document.createElement('button');
@@ -730,11 +886,9 @@ class DotCopyGame {
   }
 
   drawGridBackground(ctx, size = 420) {
-    // Workbook Soft Sky-Blue Square Background (matches uploaded workbook style!)
     ctx.fillStyle = '#BAE6FD';
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle inner frame
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
     ctx.lineWidth = 4;
     ctx.strokeRect(10, 10, size - 20, size - 20);
@@ -758,7 +912,6 @@ class DotCopyGame {
     ctx.clearRect(0, 0, 420, 420);
     this.drawGridBackground(ctx);
 
-    // Draw warm orange/coral workbook example lines
     ctx.save();
     ctx.strokeStyle = '#EA580C';
     ctx.lineWidth = 10;
@@ -784,7 +937,6 @@ class DotCopyGame {
     ctx.clearRect(0, 0, 420, 420);
     this.drawGridBackground(ctx);
 
-    // Hint Line
     if (this.hintEdge) {
       const h1 = this.getDotCenter(this.hintEdge.r1, this.hintEdge.c1);
       const h2 = this.getDotCenter(this.hintEdge.r2, this.hintEdge.c2);
@@ -800,7 +952,6 @@ class DotCopyGame {
       ctx.restore();
     }
 
-    // Drawn Snap Lines
     ctx.save();
     ctx.strokeStyle = '#1E293B';
     ctx.lineWidth = 10;
@@ -816,7 +967,6 @@ class DotCopyGame {
     });
     ctx.restore();
 
-    // Active Snap Preview Line
     if (this.drawMode === 'snap' && this.activeDot && this.hoverDot) {
       ctx.save();
       ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
@@ -829,7 +979,6 @@ class DotCopyGame {
       ctx.restore();
     }
 
-    // Freehand Marker Strokes
     ctx.save();
     ctx.strokeStyle = '#1E293B';
     ctx.lineWidth = 9;
@@ -854,7 +1003,6 @@ class DotCopyGame {
 
     this.drawDots(ctx);
 
-    // Active Dot Glow
     if (this.activeDot) {
       ctx.save();
       ctx.strokeStyle = '#F97316';
@@ -873,9 +1021,9 @@ class DotCopyGame {
     if (this.audio) this.audio.playComplete();
 
     const msgBar = document.getElementById('dotcopy-msg-bar');
-    if (msgBar) msgBar.textContent = '🎉 太棒了！你畫得跟左邊一模一樣喔！';
+    if (msgBar) msgBar.textContent = `🎉 太棒了！你畫出${this.currentPattern.title}了！`;
 
-    MiniGameEngine.speakMandarin('太棒了！你畫得跟左邊一模一樣！');
+    MiniGameEngine.speakMandarin(`太棒了！你畫出${this.currentPattern.title.replace(/^[^\u4e00-\u9fa5]+/, '')}囉！`);
     this.engine.recordAttempt(this.currentChallenge || { id: 'dot_copy', skillId: 'dot_copy', difficulty: this.gridSize }, true, 1);
 
     setTimeout(() => {
@@ -891,6 +1039,8 @@ class DotCopyGame {
     if (this.stageEl) this.stageEl.innerHTML = '';
   }
 }
+
+DotCopyGame._recentObjectIds = [];
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { DotCopyGame };
