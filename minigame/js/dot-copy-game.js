@@ -713,9 +713,11 @@ class DotCopyGame {
     };
   }
 
-  getNearestDot(px, py, maxRadius = 26) {
+  getNearestDot(px, py, maxRadius = null) {
+    const step = (420 - 42 * 2) / (this.gridSize - 1);
+    const limit = maxRadius !== null ? maxRadius : step * 0.35;
     let best = null;
-    let bestDist = maxRadius;
+    let bestDist = limit;
     for (let r = 0; r < this.gridSize; r++) {
       for (let c = 0; c < this.gridSize; c++) {
         const pt = this.getDotCenter(r, c);
@@ -732,13 +734,16 @@ class DotCopyGame {
   bindRightCanvasEvents() {
     const getPos = (e) => {
       const rect = this.rightCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+      const clientX = touch ? touch.clientX : e.clientX;
+      const clientY = touch ? touch.clientY : e.clientY;
       return {
         x: ((clientX - rect.left) / rect.width) * this.rightCanvas.width,
         y: ((clientY - rect.top) / rect.height) * this.rightCanvas.height
       };
     };
+
+    const getStep = () => (420 - 42 * 2) / (this.gridSize - 1);
 
     const onStart = (e) => {
       if (!this.isGameActive) return;
@@ -751,10 +756,21 @@ class DotCopyGame {
         this.freehandStrokes.push(this.activeFreeStroke);
         this.drawRightBoard();
       } else {
-        const dot = this.getNearestDot(pos.x, pos.y, 34);
+        const dot = this.getNearestDot(pos.x, pos.y, getStep() * 0.42);
         if (dot) {
-          this.activeDot = dot;
-          this.hoverDot = dot;
+          // Tap-to-connect: if another dot was already selected by tapping, connect & finish!
+          if (this.activeDot && (dot.r !== this.activeDot.r || dot.c !== this.activeDot.c)) {
+            this.addSnapSegment(this.activeDot.r, this.activeDot.c, dot.r, dot.c);
+            this.activeDot = dot;
+            this.hoverDot = dot;
+          } else {
+            this.activeDot = dot;
+            this.hoverDot = dot;
+          }
+          this.drawRightBoard();
+        } else {
+          this.activeDot = null;
+          this.hoverDot = null;
           this.drawRightBoard();
         }
       }
@@ -770,25 +786,34 @@ class DotCopyGame {
           this.activeFreeStroke.push(pos);
           this.drawRightBoard();
         }
-      } else {
-        const dot = this.getNearestDot(pos.x, pos.y, 28);
-        if (dot && this.activeDot && (dot.r !== this.activeDot.r || dot.c !== this.activeDot.c)) {
-          this.addSnapSegment(this.activeDot.r, this.activeDot.c, dot.r, dot.c);
-          this.activeDot = dot;
-        } else if (dot && !this.activeDot) {
-          this.activeDot = dot;
-        }
-        this.hoverDot = pos;
+      } else if (this.activeDot) {
+        // Preview rubber-band line ONLY without committing intermediate dots passed along the way!
+        const snapTarget = this.getNearestDot(pos.x, pos.y, getStep() * 0.33);
+        this.hoverDot = snapTarget || pos;
         this.drawRightBoard();
       }
     };
 
-    const onEnd = () => {
+    const onEnd = (e) => {
       if (!this.isPointerDown) return;
       this.isPointerDown = false;
       this.activeFreeStroke = null;
-      this.activeDot = null;
-      this.hoverDot = null;
+
+      if (this.drawMode === 'snap' && this.activeDot) {
+        const pos = e ? getPos(e) : this.hoverDot;
+        if (pos) {
+          const endDot = this.getNearestDot(pos.x, pos.y, getStep() * 0.36);
+          if (endDot && (endDot.r !== this.activeDot.r || endDot.c !== this.activeDot.c)) {
+            this.addSnapSegment(this.activeDot.r, this.activeDot.c, endDot.r, endDot.c);
+            this.activeDot = null;
+          }
+          // If released on the same dot (a tap), keep activeDot highlighted for tap-to-tap connection!
+        }
+        this.hoverDot = null;
+      } else {
+        this.activeDot = null;
+        this.hoverDot = null;
+      }
       this.drawRightBoard();
     };
 
@@ -1170,6 +1195,16 @@ class DotCopyGame {
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(this.activeDot.x, this.activeDot.y, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (this.drawMode === 'snap' && this.hoverDot && typeof this.hoverDot.r === 'number') {
+      ctx.save();
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(this.hoverDot.x, this.hoverDot.y, 12, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
